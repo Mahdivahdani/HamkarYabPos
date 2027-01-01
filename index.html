@@ -24,18 +24,53 @@
 <p class="hint">برای حفظ حریم خصوصی، این برنامه شماره‌ها را از سایت‌ها یا فهرست مخاطبان به‌صورت خودکار جمع‌آوری نمی‌کند. درخواست توقف پیام‌ها را محترم بشمارید و شماره مربوطه را حذف کنید.</p>
 </main>
 <script>
-const KEY='hamkaryabpos_v1';let records=load();
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(records));render();return true}catch(err){alert('ذخیره‌سازی مرورگر انجام نشد. فضای مرورگر یا تنظیمات حریم خصوصی را بررسی کنید.');return false}}
-function norm(s){return String(s||'').replace(/[\\s\\-()]/g,'')}
+const KEY='hamkaryabpos_v2', OLD_KEY='hamkaryabpos_v1';
+let records=[];
+function readSaved(){try{const current=localStorage.getItem(KEY);if(current!==null)return JSON.parse(current);const old=localStorage.getItem(OLD_KEY);return old?JSON.parse(old):[]}catch(e){return []}}
+records=readSaved();if(!Array.isArray(records))records=[];
+function digits(s){return String(s||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))}
+function norm(s){return digits(s).replace(/[\s\-()]/g,'')}
 function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
-function render(){const q=document.getElementById('search').value.trim().toLowerCase();const shown=records.filter(x=>(x.name+' '+x.phone+' '+x.category+' '+x.notes).toLowerCase().includes(q));document.getElementById('count').textContent=fa(records.length)+' مورد ثبت‌شده';const box=document.getElementById('list');box.innerHTML='';if(!shown.length){box.innerHTML='<div class="empty">'+(records.length?'با این عبارت جستجو موردی پیدا نشد. جستجو را پاک کنید.':'هنوز شماره‌ای ثبت نشده است.')+'</div>';return}shown.forEach(x=>{const el=document.createElement('article');el.className='entry';const title=document.createElement('strong');title.textContent=x.name||'بدون نام';const meta=document.createElement('small');meta.textContent='  •  '+x.category;const phone=document.createElement('p');phone.textContent=x.phone;const note=document.createElement('p');note.textContent=x.notes||'';const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این شماره حذف شود؟')){records=records.filter(r=>r.id!==x.id);save()}};const copy=document.createElement('button');copy.className='secondary';copy.textContent='کپی شماره';copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.phone);alert('شماره کپی شد')}catch{alert('کپی خودکار ممکن نیست؛ شماره را انتخاب کنید')}};el.append(title,meta,phone,note,copy,del);box.append(el)})}
-document.getElementById('leadForm').addEventListener('submit',e=>{e.preventDefault();const phone=document.getElementById('phone').value.trim();if(norm(phone).length<7){alert('شماره تماس را بررسی کنید.');return}if(records.some(x=>norm(x.phone)===norm(phone))){alert('این شماره قبلاً ثبت شده است.');return}records.unshift({id:Date.now().toString(),name:document.getElementById('name').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim(),created:new Date().toISOString()});document.getElementById('search').value='';const saved=save();e.target.reset();if(saved){render();alert('شماره ذخیره شد و در فهرست نمایش داده شد.')} });
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const shown=records.filter(x=>(String(x.name||'')+' '+String(x.phone||'')+' '+String(x.category||'')+' '+String(x.notes||'')).toLowerCase().includes(q));
+ document.getElementById('count').textContent=fa(records.length)+' مورد ثبت‌شده';
+ const box=document.getElementById('list');box.innerHTML='';
+ if(!shown.length){box.innerHTML='<div class="empty">'+(records.length?'با این عبارت جستجو موردی پیدا نشد. جستجو را پاک کنید.':'هنوز شماره‌ای ثبت نشده است.')+'</div>';return}
+ shown.forEach(x=>{
+  const el=document.createElement('article');el.className='entry';
+  const title=document.createElement('strong');title.textContent=x.name||'بدون نام';
+  const meta=document.createElement('small');meta.textContent=' • '+(x.category||'سایر');
+  const phone=document.createElement('p');phone.textContent=x.phone||'';
+  const note=document.createElement('p');note.textContent=x.notes||'';
+  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این شماره حذف شود؟')){records=records.filter(r=>r.id!==x.id);persist()}};
+  const copy=document.createElement('button');copy.className='secondary';copy.textContent='کپی شماره';copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.phone);alert('شماره کپی شد')}catch{alert('کپی خودکار ممکن نیست؛ شماره را انتخاب کنید')}};
+  el.append(title,meta,phone,note,copy,del);box.append(el);
+ });
+}
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(records));render();return true}
+ catch(e){render();alert('مرورگر اجازه ذخیره اطلاعات را نمی‌دهد. لطفاً در Chrome و با حالت عادی (نه ناشناس) باز کنید.');return false}
+}
+document.getElementById('leadForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const phone=document.getElementById('phone').value.trim();
+ if(norm(phone).length<7){alert('شماره تماس را بررسی کنید.');return}
+ if(records.some(x=>norm(x.phone)===norm(phone))){alert('این شماره قبلاً ثبت شده است.');return}
+ records.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),name:document.getElementById('name').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim(),created:new Date().toISOString()});
+ document.getElementById('search').value='';
+ const ok=persist();e.target.reset();
+ if(ok){render();alert('شماره ذخیره شد. تعداد کل: '+fa(records.length))}
+});
 document.getElementById('search').addEventListener('input',render);
-document.getElementById('export').onclick=()=>{const rows=[['نام','شماره','دسته‌بندی','توضیحات','تاریخ ثبت'],...records.map(x=>[x.name,x.phone,x.category,x.notes,x.created])];const csv='\\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'hamkar-yab-pos.csv')};
+document.getElementById('export').onclick=()=>{
+ const rows=[['نام','شماره','دسته‌بندی','توضیحات','تاریخ ثبت'],...records.map(x=>[x.name,x.phone,x.category,x.notes,x.created])];
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'hamkar-yab-pos.csv')
+};
 document.getElementById('backup').onclick=()=>download(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'hamkar-yab-pos-backup.json');
-function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function download(blob,name){const a=document.createElement('a');const u=URL.createObjectURL(blob);a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();
-document.getElementById('restoreFile').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw Error();if(confirm('اطلاعات پشتیبان با فهرست فعلی جایگزین شود؟')){records=data.filter(x=>x&&x.phone);save();alert('بازیابی انجام شد.')}}catch{alert('فایل پشتیبان معتبر نیست.')}e.target.value=''};
+document.getElementById('restoreFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const data=JSON.parse(await f.text());if(!Array.isArray(data))throw Error();if(confirm('اطلاعات پشتیبان با فهرست فعلی جایگزین شود؟')){records=data.filter(x=>x&&x.phone);persist();alert('بازیابی انجام شد.')}}catch{alert('فایل پشتیبان معتبر نیست.')}e.target.value=''};
 render();
 </script></body></html>
