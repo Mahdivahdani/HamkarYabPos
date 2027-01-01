@@ -62,6 +62,8 @@ function render(){
   const el=document.createElement('article');el.className='entry';
   const title=document.createElement('strong');title.textContent=x.name||'بدون نام';
   const meta=document.createElement('small');meta.textContent=' • '+(x.category||'سایر');
+  const company=document.createElement('p');company.textContent=x.company?'شرکت: '+x.company:'';
+  const location=document.createElement('p');location.textContent=[x.province,x.city].filter(Boolean).join('، ');
   const phone=document.createElement('p');phone.textContent=x.phone||'';
   const note=document.createElement('p');note.textContent=x.notes||'';
   const edit=document.createElement('button');edit.className='secondary';edit.textContent='ویرایش';edit.onclick=()=>{editingId=x.id;document.getElementById('name').value=x.name||'';document.getElementById('company').value=x.company||'';document.getElementById('province').value=x.province||'';document.getElementById('city').value=x.city||'';document.getElementById('phone').value=x.phone||'';document.getElementById('category').value=x.category||'سایر';document.getElementById('notes').value=x.notes||'';document.getElementById('consent').checked=true;document.getElementById('saveContact').textContent='ذخیره تغییرات';document.getElementById('cancelEdit').hidden=false;document.getElementById('saveStatus').textContent='در حال ویرایش اطلاعات؛ پس از اصلاح، ذخیره تغییرات را بزنید.';window.scrollTo({top:0,behavior:'smooth'})};
