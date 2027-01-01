@@ -74,8 +74,7 @@ document.getElementById('filterCategory').addEventListener('change',render);
 document.getElementById('cancelEdit').addEventListener('click',()=>{editingId=null;document.getElementById('leadForm').reset();document.getElementById('saveContact').textContent='ذخیره شماره';document.getElementById('cancelEdit').hidden=true;document.getElementById('saveStatus').textContent='ویرایش لغو شد.'});
 document.getElementById('export').onclick=()=>{
  const rows=[['نام','شماره','دسته‌بندی','توضیحات','تاریخ ثبت'],...records.map(x=>[x.name,x.phone,x.category,x.notes,x.created])];
- const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r
-');
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
  download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'hamkar-yab-pos.csv')
 };
 document.getElementById('backup').onclick=()=>download(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}),'hamkar-yab-pos-backup.json');
