@@ -82,7 +82,7 @@ document.getElementById('leadForm').addEventListener('submit',e=>{
  status.textContent='در حال ثبت شماره...';
  const phone=document.getElementById('phone').value.trim();
  if(norm(phone).length<7){status.textContent='خطا: شماره تماس را کامل و درست وارد کنید.';return}
- if(records.some(x=>x.id!==editingId&&norm(x.phone)===norm(phone))){status.textContent='این شماره قبلاً ثبت شده است.';return}
+ if(records.some(x=>x.id!==editingId&&norm(x.phone)===norm(phone))){const msg='این شماره قبلاً ثبت شده است. لطفاً شماره دیگری وارد کنید.';status.textContent='⚠️ '+msg;status.style.cssText='display:block;background:#fff0f0;color:#a52a2a;border:1px solid #e6a3a3;border-radius:10px;padding:12px;font-size:14px;font-weight:bold';alert(msg);document.getElementById('phone').focus();return}
  const data={name:document.getElementById('name').value.trim(),company:document.getElementById('company').value.trim(),province:document.getElementById('province').value.trim(),city:document.getElementById('city').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim()};
  if(editingId){records=records.map(x=>x.id===editingId?{...x,...data}:x)}else{records.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),...data,created:new Date().toISOString()})}
  const wasEdit=!!editingId;editingId=null;document.getElementById('search').value='';document.getElementById('filterCategory').value='';
