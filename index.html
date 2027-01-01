@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#102a43"><title>همکار‌یاب POS</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#172b4d;background:#f2f6fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:18px}.hero{background:linear-gradient(135deg,#102a43,#176b87);color:white;padding:24px;border-radius:18px;margin:10px 0 18px}.hero h1{margin:0 0 8px;font-size:25px}.hero p{margin:0;line-height:1.9;color:#e1f3f8}.panel{background:white;border:1px solid #dce5ed;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 14px #18334d0b}h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:14px;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:10px;font:inherit;background:white}textarea{min-height:70px}button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:bold;cursor:pointer;background:#176b87;color:white}.secondary{background:#e8f1f5;color:#16445a}.danger{background:#fff0f0;color:#a52a2a}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:12px;color:#60758a;line-height:1.8}.consent{display:flex;gap:10px;align-items:flex-start;line-height:1.8}.consent input{width:auto;margin-top:5px}.entry{border:1px solid #e1e8ef;border-radius:12px;padding:12px;margin:10px 0}.entry strong{font-size:16px}.entry small{color:#60758a}.entry p{margin:6px 0;white-space:pre-wrap}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center}.empty{text-align:center;color:#718096;padding:22px}.count{font-size:13px;color:#60758a}
+:root{font-family:Tahoma,Arial,sans-serif;color:#172b4d;background:#f2f6fa}*{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:18px}.hero{background:linear-gradient(135deg,#102a43,#176b87);color:white;padding:24px;border-radius:18px;margin:10px 0 18px}.hero h1{margin:0 0 8px;font-size:25px}.hero p{margin:0;line-height:1.9;color:#e1f3f8}.panel{background:white;border:1px solid #dce5ed;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 14px #18334d0b}h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:14px;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd6e2;border-radius:10px;font:inherit;background:white}textarea{min-height:70px}button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:bold;cursor:pointer;background:#176b87;color:white}.secondary{background:#e8f1f5;color:#16445a}.danger{background:#fff0f0;color:#a52a2a}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.hint{font-size:12px;color:#60758a;line-height:1.8}.consent{display:flex;gap:10px;align-items:flex-start;line-height:1.8}.consent input{width:auto;margin-top:5px}.entry{border:1px solid #e1e8ef;border-radius:12px;padding:12px;margin:10px 0}.entry strong{font-size:16px}.entry small{color:#60758a}.entry p{margin:6px 0;white-space:pre-wrap}.topline{display:flex;justify-content:space-between;gap:10px;align-items:center}.empty{text-align:center;color:#718096;padding:22px}.count{font-size:13px;color:#60758a}.reportgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.statcard{background:#f4f8fb;border:1px solid #e0eaf1;border-radius:12px;padding:13px}.statcard b{display:block;font-size:22px;color:#176b87;margin-top:5px}.barrow{display:grid;grid-template-columns:105px 1fr 30px;gap:8px;align-items:center;margin:10px 0;font-size:13px}.bartrack{height:9px;background:#e8eef3;border-radius:20px;overflow:hidden}.barfill{height:100%;background:#2383a0;border-radius:20px;width:0}
 </style></head>
 <body><main class="wrap">
 <header class="hero"><h1>همکار‌یاب POS</h1><p>دفترچه ثبت و دسته‌بندی همکاران و مشتریانی که با رضایت، اطلاعات تماسشان را در اختیار شما گذاشته‌اند.</p></header>
-<section class="panel"><h2>ثبت همکار جدید</h2>
+<section class="panel"><h2>گزارش سریع</h2><div class="reportgrid"><div class="statcard">کل مخاطبان<b id="reportTotal">۰</b></div><div class="statcard">ثبت‌شده در ۷ روز اخیر<b id="reportRecent">۰</b></div></div><h2 style="margin-top:18px">ترکیب مخاطبان</h2><div id="reportBars"></div><p class="hint">این گزارش بر اساس اطلاعات ذخیره‌شده در همین مرورگر تهیه می‌شود.</p></section>\n<section class="panel"><h2>ثبت همکار جدید</h2>
 <form id="leadForm">
 <label for="name">نام یا عنوان (اختیاری)</label><input id="name" maxlength="80" placeholder="مثلاً فروشگاه مرکزی">
 <label for="phone">شماره تماس</label><input id="phone" inputmode="tel" required maxlength="30" placeholder="مثلاً 0912xxxxxxx">
@@ -32,6 +32,24 @@ records=readSaved();if(!Array.isArray(records))records=[];
 function digits(s){return String(s||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))}
 function norm(s){return digits(s).replace(/[\s\-()]/g,'')}
 function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
+function renderReport(){
+ const total=records.length;
+ const since=Date.now()-7*24*60*60*1000;
+ const recent=records.filter(x=>x.created&&Date.parse(x.created)>=since).length;
+ document.getElementById('reportTotal').textContent=fa(total);
+ document.getElementById('reportRecent').textContent=fa(recent);
+ const cats=['همکار تعمیرکار','فروشگاه','مشتری','سایر'];
+ const box=document.getElementById('reportBars');box.innerHTML='';
+ cats.forEach(cat=>{
+  const n=records.filter(x=>(x.category||'سایر')===cat).length;
+  const row=document.createElement('div');row.className='barrow';
+  const label=document.createElement('span');label.textContent=cat;
+  const track=document.createElement('div');track.className='bartrack';
+  const fill=document.createElement('div');fill.className='barfill';fill.style.width=(total?Math.round(n/total*100):0)+'%';track.append(fill);
+  const value=document.createElement('b');value.textContent=fa(n);
+  row.append(label,track,value);box.append(row);
+ });
+}
 function render(){
  const q=document.getElementById('search').value.trim().toLowerCase();
  const cat=document.getElementById('filterCategory').value;
