@@ -11,7 +11,7 @@
 <section class="panel"><h2>گزارش سریع</h2><div class="reportgrid"><div class="statcard">کل مخاطبان<b id="reportTotal">۰</b></div><div class="statcard">ثبت‌شده در ۷ روز اخیر<b id="reportRecent">۰</b></div></div><h2 style="margin-top:18px">ترکیب مخاطبان</h2><div id="reportBars"></div><p class="hint">این گزارش بر اساس اطلاعات ذخیره‌شده در همین مرورگر تهیه می‌شود.</p></section>\n<section class="panel"><h2>ثبت همکار جدید</h2>
 <form id="leadForm">
 <label for="name">نام یا عنوان (اختیاری)</label><input id="name" maxlength="80" placeholder="مثلاً فروشگاه مرکزی">
-<label for="phone">شماره تماس</label><input id="phone" inputmode="tel" required maxlength="30" placeholder="مثلاً 0912xxxxxxx">
+<label for="company">نام شرکت</label><input id="company" maxlength="100" placeholder="مثلاً شرکت خدمات پرداخت ...">\n<label for="province">استان</label><input id="province" maxlength="60" placeholder="مثلاً تهران">\n<label for="city">شهر</label><input id="city" maxlength="60" placeholder="مثلاً کرج">\n<label for="phone">شماره تماس</label><input id="phone" inputmode="tel" required maxlength="30" placeholder="مثلاً 0912xxxxxxx">
 <label for="category">دسته‌بندی</label><select id="category"><option>همکار تعمیرکار</option><option>فروشگاه</option><option>مشتری</option><option>سایر</option></select>
 <label for="notes">توضیحات (اختیاری)</label><textarea id="notes" maxlength="500" placeholder="توضیحات کوتاه"></textarea>
 <label class="consent"><input id="consent" type="checkbox" required><span>صاحب این شماره با دریافت پیام یا تماس کاری از طرف من موافقت کرده است.</span></label>
@@ -53,7 +53,7 @@ function renderReport(){
 function render(){
  const q=document.getElementById('search').value.trim().toLowerCase();
  const cat=document.getElementById('filterCategory').value;
- const shown=records.filter(x=>(!cat||x.category===cat)&&(String(x.name||'')+' '+String(x.phone||'')+' '+String(x.category||'')+' '+String(x.notes||'')).toLowerCase().includes(q));
+ const shown=records.filter(x=>(!cat||x.category===cat)&&(String(x.name||'')+' '+String(x.company||'')+' '+String(x.province||'')+' '+String(x.city||'')+' '+String(x.phone||'')+' '+String(x.category||'')+' '+String(x.notes||'')).toLowerCase().includes(q));
  document.getElementById('count').textContent=fa(shown.length)+' از '+fa(records.length)+' مورد';
  document.getElementById('stats').textContent='تعمیرکار: '+fa(records.filter(x=>x.category==='همکار تعمیرکار').length)+' | فروشگاه: '+fa(records.filter(x=>x.category==='فروشگاه').length)+' | مشتری: '+fa(records.filter(x=>x.category==='مشتری').length);
  const box=document.getElementById('list');box.innerHTML='';
@@ -64,10 +64,10 @@ function render(){
   const meta=document.createElement('small');meta.textContent=' • '+(x.category||'سایر');
   const phone=document.createElement('p');phone.textContent=x.phone||'';
   const note=document.createElement('p');note.textContent=x.notes||'';
-  const edit=document.createElement('button');edit.className='secondary';edit.textContent='ویرایش';edit.onclick=()=>{editingId=x.id;document.getElementById('name').value=x.name||'';document.getElementById('phone').value=x.phone||'';document.getElementById('category').value=x.category||'سایر';document.getElementById('notes').value=x.notes||'';document.getElementById('consent').checked=true;document.getElementById('saveContact').textContent='ذخیره تغییرات';document.getElementById('cancelEdit').hidden=false;document.getElementById('saveStatus').textContent='در حال ویرایش اطلاعات؛ پس از اصلاح، ذخیره تغییرات را بزنید.';window.scrollTo({top:0,behavior:'smooth'})};
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='ویرایش';edit.onclick=()=>{editingId=x.id;document.getElementById('name').value=x.name||'';document.getElementById('company').value=x.company||'';document.getElementById('province').value=x.province||'';document.getElementById('city').value=x.city||'';document.getElementById('phone').value=x.phone||'';document.getElementById('category').value=x.category||'سایر';document.getElementById('notes').value=x.notes||'';document.getElementById('consent').checked=true;document.getElementById('saveContact').textContent='ذخیره تغییرات';document.getElementById('cancelEdit').hidden=false;document.getElementById('saveStatus').textContent='در حال ویرایش اطلاعات؛ پس از اصلاح، ذخیره تغییرات را بزنید.';window.scrollTo({top:0,behavior:'smooth'})};
   const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این شماره حذف شود؟')){records=records.filter(r=>r.id!==x.id);persist()}};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='کپی شماره';copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.phone);alert('شماره کپی شد')}catch{alert('کپی خودکار ممکن نیست؛ شماره را انتخاب کنید')}};
-  el.append(title,meta,phone,note,edit,copy,del);box.append(el);
+  el.append(title,meta,company,location,phone,note,edit,copy,del);box.append(el);
  });
 }
 function persist(){
@@ -81,7 +81,7 @@ document.getElementById('leadForm').addEventListener('submit',e=>{
  const phone=document.getElementById('phone').value.trim();
  if(norm(phone).length<7){status.textContent='خطا: شماره تماس را کامل و درست وارد کنید.';return}
  if(records.some(x=>x.id!==editingId&&norm(x.phone)===norm(phone))){status.textContent='این شماره قبلاً ثبت شده است.';return}
- const data={name:document.getElementById('name').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim()};
+ const data={name:document.getElementById('name').value.trim(),company:document.getElementById('company').value.trim(),province:document.getElementById('province').value.trim(),city:document.getElementById('city').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim()};
  if(editingId){records=records.map(x=>x.id===editingId?{...x,...data}:x)}else{records.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),...data,created:new Date().toISOString()})}
  const wasEdit=!!editingId;editingId=null;document.getElementById('search').value='';document.getElementById('filterCategory').value='';
  const ok=persist();e.target.reset();document.getElementById('saveContact').textContent='ذخیره شماره';document.getElementById('cancelEdit').hidden=true;
@@ -91,7 +91,7 @@ document.getElementById('search').addEventListener('input',render);
 document.getElementById('filterCategory').addEventListener('change',render);
 document.getElementById('cancelEdit').addEventListener('click',()=>{editingId=null;document.getElementById('leadForm').reset();document.getElementById('saveContact').textContent='ذخیره شماره';document.getElementById('cancelEdit').hidden=true;document.getElementById('saveStatus').textContent='ویرایش لغو شد.'});
 document.getElementById('export').onclick=()=>{
- const rows=[['نام','شماره','دسته‌بندی','توضیحات','تاریخ ثبت'],...records.map(x=>[x.name,x.phone,x.category,x.notes,x.created])];
+ const rows=[['نام','نام شرکت','استان','شهر','شماره','دسته‌بندی','توضیحات','تاریخ ثبت'],...records.map(x=>[x.name,x.company,x.province,x.city,x.phone,x.category,x.notes,x.created])];
  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
  download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'hamkar-yab-pos.csv')
 };
