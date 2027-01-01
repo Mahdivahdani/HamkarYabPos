@@ -15,16 +15,16 @@
 <label for="category">دسته‌بندی</label><select id="category"><option>همکار تعمیرکار</option><option>فروشگاه</option><option>مشتری</option><option>سایر</option></select>
 <label for="notes">توضیحات (اختیاری)</label><textarea id="notes" maxlength="500" placeholder="توضیحات کوتاه"></textarea>
 <label class="consent"><input id="consent" type="checkbox" required><span>صاحب این شماره با دریافت پیام یا تماس کاری از طرف من موافقت کرده است.</span></label>
-<div class="actions"><button id="saveContact" type="submit">ذخیره شماره</button></div><p id="saveStatus" role="status" aria-live="polite" class="hint">آماده ثبت اطلاعات</p><p class="hint">اطلاعات فقط در حافظه همین مرورگر روی همین دستگاه ذخیره می‌شود و به سرور ارسال نمی‌شود. شماره‌ها را بدون رضایت صاحبشان وارد نکنید.</p>
+<div class="actions"><button id="saveContact" type="submit">ذخیره شماره</button><button id="cancelEdit" class="secondary" type="button" hidden>لغو ویرایش</button></div><p id="saveStatus" role="status" aria-live="polite" class="hint">آماده ثبت اطلاعات</p><p class="hint">اطلاعات فقط در حافظه همین مرورگر روی همین دستگاه ذخیره می‌شود و به سرور ارسال نمی‌شود. شماره‌ها را بدون رضایت صاحبشان وارد نکنید.</p>
 </form></section>
-<section class="panel"><div class="topline"><h2>فهرست همکاران</h2><span class="count" id="count">۰ مورد</span></div>
-<label for="search">جستجو</label><input id="search" placeholder="نام یا شماره را جستجو کنید">
+<section class="panel"><div class="topline"><h2>فهرست همکاران</h2><span class="count" id="count">۰ مورد</span></div><p class="hint" id="stats"></p>
+<label for="search">جستجو</label><input id="search" placeholder="نام یا شماره را جستجو کنید"><label for="filterCategory">فیلتر دسته‌بندی</label><select id="filterCategory"><option value="">همه دسته‌ها</option><option>همکار تعمیرکار</option><option>فروشگاه</option><option>مشتری</option><option>سایر</option></select>
 <div class="actions"><button class="secondary" id="export">خروجی CSV</button><button class="secondary" id="backup">پشتیبان JSON</button><button class="secondary" id="restoreBtn">بازیابی پشتیبان</button><input id="restoreFile" type="file" accept="application/json" hidden></div>
 <div id="list"><div class="empty">هنوز شماره‌ای ثبت نشده است.</div></div></section>
 <p class="hint">برای حفظ حریم خصوصی، این برنامه شماره‌ها را از سایت‌ها یا فهرست مخاطبان به‌صورت خودکار جمع‌آوری نمی‌کند. درخواست توقف پیام‌ها را محترم بشمارید و شماره مربوطه را حذف کنید.</p>
 </main>
 <script>
-const KEY='hamkaryabpos_v2', OLD_KEY='hamkaryabpos_v1';
+const KEY='hamkaryabpos_v2', OLD_KEY='hamkaryabpos_v1';\nlet editingId=null;
 let records=[];
 function readSaved(){try{const current=localStorage.getItem(KEY);if(current!==null)return JSON.parse(current);const old=localStorage.getItem(OLD_KEY);return old?JSON.parse(old):[]}catch(e){return []}}
 records=readSaved();if(!Array.isArray(records))records=[];
@@ -33,8 +33,7 @@ function norm(s){return digits(s).replace(/[\s\-()]/g,'')}
 function fa(n){return new Intl.NumberFormat('fa-IR').format(n)}
 function render(){
  const q=document.getElementById('search').value.trim().toLowerCase();
- const shown=records.filter(x=>(String(x.name||'')+' '+String(x.phone||'')+' '+String(x.category||'')+' '+String(x.notes||'')).toLowerCase().includes(q));
- document.getElementById('count').textContent=fa(records.length)+' مورد ثبت‌شده';
+ const cat=document.getElementById('filterCategory').value;\n const shown=records.filter(x=>(!cat||x.category===cat)&&(String(x.name||'')+' '+String(x.phone||'')+' '+String(x.category||'')+' '+String(x.notes||'')).toLowerCase().includes(q));\n document.getElementById('count').textContent=fa(shown.length)+' از '+fa(records.length)+' مورد';\n document.getElementById('stats').textContent='تعمیرکار: '+fa(records.filter(x=>x.category==='همکار تعمیرکار').length)+' | فروشگاه: '+fa(records.filter(x=>x.category==='فروشگاه').length)+' | مشتری: '+fa(records.filter(x=>x.category==='مشتری').length);
  const box=document.getElementById('list');box.innerHTML='';
  if(!shown.length){box.innerHTML='<div class="empty">'+(records.length?'با این عبارت جستجو موردی پیدا نشد. جستجو را پاک کنید.':'هنوز شماره‌ای ثبت نشده است.')+'</div>';return}
  shown.forEach(x=>{
@@ -43,9 +42,9 @@ function render(){
   const meta=document.createElement('small');meta.textContent=' • '+(x.category||'سایر');
   const phone=document.createElement('p');phone.textContent=x.phone||'';
   const note=document.createElement('p');note.textContent=x.notes||'';
-  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این شماره حذف شود؟')){records=records.filter(r=>r.id!==x.id);persist()}};
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='ویرایش';edit.onclick=()=>{editingId=x.id;document.getElementById('name').value=x.name||'';document.getElementById('phone').value=x.phone||'';document.getElementById('category').value=x.category||'سایر';document.getElementById('notes').value=x.notes||'';document.getElementById('consent').checked=true;document.getElementById('saveContact').textContent='ذخیره تغییرات';document.getElementById('cancelEdit').hidden=false;document.getElementById('saveStatus').textContent='در حال ویرایش اطلاعات؛ پس از اصلاح، ذخیره تغییرات را بزنید.';window.scrollTo({top:0,behavior:'smooth'})};\n  const del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('این شماره حذف شود؟')){records=records.filter(r=>r.id!==x.id);persist()}};
   const copy=document.createElement('button');copy.className='secondary';copy.textContent='کپی شماره';copy.onclick=async()=>{try{await navigator.clipboard.writeText(x.phone);alert('شماره کپی شد')}catch{alert('کپی خودکار ممکن نیست؛ شماره را انتخاب کنید')}};
-  el.append(title,meta,phone,note,copy,del);box.append(el);
+  el.append(title,meta,phone,note,edit,copy,del);box.append(el);
  });
 }
 function persist(){
@@ -58,13 +57,14 @@ document.getElementById('leadForm').addEventListener('submit',e=>{
  status.textContent='در حال ثبت شماره...';
  const phone=document.getElementById('phone').value.trim();
  if(norm(phone).length<7){status.textContent='خطا: شماره تماس را کامل و درست وارد کنید.';return}
- if(records.some(x=>norm(x.phone)===norm(phone))){status.textContent='این شماره قبلاً ثبت شده است.';return}
- records.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),name:document.getElementById('name').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim(),created:new Date().toISOString()});
- document.getElementById('search').value='';
- const ok=persist();e.target.reset();
- if(ok){render();status.textContent='شماره با موفقیت ذخیره شد. تعداد کل: '+fa(records.length)}else{status.textContent='خطا در ذخیره‌سازی مرورگر؛ حالت ناشناس را خاموش و در Chrome باز کنید.'}
+ if(records.some(x=>x.id!==editingId&&norm(x.phone)===norm(phone))){status.textContent='این شماره قبلاً ثبت شده است.';return}
+ const data={name:document.getElementById('name').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim()};
+ if(editingId){records=records.map(x=>x.id===editingId?{...x,...data}:x)}else{records.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),...data,created:new Date().toISOString()})}
+ const wasEdit=!!editingId;editingId=null;document.getElementById('search').value='';document.getElementById('filterCategory').value='';
+ const ok=persist();e.target.reset();document.getElementById('saveContact').textContent='ذخیره شماره';document.getElementById('cancelEdit').hidden=true;
+ if(ok){render();status.textContent=(wasEdit?'تغییرات با موفقیت ذخیره شد. ':'شماره با موفقیت ذخیره شد. ')+'تعداد کل: '+fa(records.length)}else{status.textContent='خطا در ذخیره‌سازی مرورگر؛ حالت ناشناس را خاموش و در Chrome باز کنید.'}
 });
-document.getElementById('search').addEventListener('input',render);
+document.getElementById('search').addEventListener('input',render);\ndocument.getElementById('filterCategory').addEventListener('change',render);\ndocument.getElementById('cancelEdit').addEventListener('click',()=>{editingId=null;document.getElementById('leadForm').reset();document.getElementById('saveContact').textContent='ذخیره شماره';document.getElementById('cancelEdit').hidden=true;document.getElementById('saveStatus').textContent='ویرایش لغو شد.'});
 document.getElementById('export').onclick=()=>{
  const rows=[['نام','شماره','دسته‌بندی','توضیحات','تاریخ ثبت'],...records.map(x=>[x.name,x.phone,x.category,x.notes,x.created])];
  const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
