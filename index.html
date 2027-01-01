@@ -15,7 +15,7 @@
 <label for="category">دسته‌بندی</label><select id="category"><option>همکار تعمیرکار</option><option>فروشگاه</option><option>مشتری</option><option>سایر</option></select>
 <label for="notes">توضیحات (اختیاری)</label><textarea id="notes" maxlength="500" placeholder="توضیحات کوتاه"></textarea>
 <label class="consent"><input id="consent" type="checkbox" required><span>صاحب این شماره با دریافت پیام یا تماس کاری از طرف من موافقت کرده است.</span></label>
-<div class="actions"><button type="submit">ذخیره شماره</button></div><p class="hint">اطلاعات فقط در حافظه همین مرورگر روی همین دستگاه ذخیره می‌شود و به سرور ارسال نمی‌شود. شماره‌ها را بدون رضایت صاحبشان وارد نکنید.</p>
+<div class="actions"><button id="saveContact" type="submit">ذخیره شماره</button></div><p id="saveStatus" role="status" aria-live="polite" class="hint">آماده ثبت اطلاعات</p><p class="hint">اطلاعات فقط در حافظه همین مرورگر روی همین دستگاه ذخیره می‌شود و به سرور ارسال نمی‌شود. شماره‌ها را بدون رضایت صاحبشان وارد نکنید.</p>
 </form></section>
 <section class="panel"><div class="topline"><h2>فهرست همکاران</h2><span class="count" id="count">۰ مورد</span></div>
 <label for="search">جستجو</label><input id="search" placeholder="نام یا شماره را جستجو کنید">
@@ -54,13 +54,15 @@ function persist(){
 }
 document.getElementById('leadForm').addEventListener('submit',e=>{
  e.preventDefault();
+ const status=document.getElementById('saveStatus');
+ status.textContent='در حال ثبت شماره...';
  const phone=document.getElementById('phone').value.trim();
- if(norm(phone).length<7){alert('شماره تماس را بررسی کنید.');return}
- if(records.some(x=>norm(x.phone)===norm(phone))){alert('این شماره قبلاً ثبت شده است.');return}
+ if(norm(phone).length<7){status.textContent='خطا: شماره تماس را کامل و درست وارد کنید.';return}
+ if(records.some(x=>norm(x.phone)===norm(phone))){status.textContent='این شماره قبلاً ثبت شده است.';return}
  records.unshift({id:Date.now().toString()+Math.random().toString(16).slice(2),name:document.getElementById('name').value.trim(),phone,category:document.getElementById('category').value,notes:document.getElementById('notes').value.trim(),created:new Date().toISOString()});
  document.getElementById('search').value='';
  const ok=persist();e.target.reset();
- if(ok){render();alert('شماره ذخیره شد. تعداد کل: '+fa(records.length))}
+ if(ok){render();status.textContent='شماره با موفقیت ذخیره شد. تعداد کل: '+fa(records.length)}else{status.textContent='خطا در ذخیره‌سازی مرورگر؛ حالت ناشناس را خاموش و در Chrome باز کنید.'}
 });
 document.getElementById('search').addEventListener('input',render);
 document.getElementById('export').onclick=()=>{
